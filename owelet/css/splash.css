@@ -1,0 +1,33 @@
+
+/* ---------- Top loading bar (while a form is sending) ---------- */
+.page-progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    z-index: 10000; pointer-events: none;
+    opacity: 0; transition: opacity .2s ease;
+}
+.page-progress > span {
+    display: block; height: 100%; width: 0;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary), 0 0 4px var(--primary);
+    border-radius: 0 3px 3px 0;
+}
+.page-progress.is-active { opacity: 1; }
+.page-progress.is-active > span { animation: progress-crawl 9s cubic-bezier(.1, .6, .2, 1) forwards; }
+@keyframes progress-crawl { 0% { width: 0; } 20% { width: 45%; } 60% { width: 75%; } 100% { width: 92%; } }
+
+/* ---------- Buttons that are busy ---------- */
+.btn.is-loading, button.is-loading { position: relative; pointer-events: none; cursor: progress; }
+.btn.is-loading::before, button.is-loading::before {
+    content: ""; display: inline-block; flex: none;
+    width: 1em; height: 1em; margin-right: .55em;
+    border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 50%; vertical-align: -.15em;
+    animation: spin .7s linear infinite;
+}
+.auth-form.is-sending .form-group { opacity: .6; transition: opacity .2s ease; pointer-events: none; }
+
+/* ---------- Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .page-progress.is-active > span { animation: none; width: 70%; }
+}
+@media print { .page-progress { display: none !important; } }

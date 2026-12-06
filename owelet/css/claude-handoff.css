@@ -1,0 +1,76 @@
+/* Claude handoff card + import dialog. Uses the Owelet design tokens, so dark and light themes both work. */
+
+.claude-handoff .handoff-account { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.claude-handoff .handoff-name { font-weight: 600; word-break: break-word; }
+.claude-handoff .handoff-usage { display: flex; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) 0 var(--space-1); font-size: 14px; }
+
+.handoff-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+}
+.handoff-fill { height: 100%; border-radius: inherit; background: var(--primary); transition: width 0.3s ease; }
+.handoff-fill.is-warn   { background: var(--warning); }
+.handoff-fill.is-danger { background: var(--danger); }
+
+.alert-warning { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-text); }
+.claude-handoff .handoff-warning { margin: var(--space-3) 0 0; }
+.claude-handoff .alert a { color: inherit; text-decoration: underline; margin-left: var(--space-1); }
+
+.claude-handoff .handoff-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.claude-handoff .handoff-actions form { margin: 0; }
+.claude-handoff .handoff-actions .btn { min-height: 44px; }
+
+.handoff-status { margin: var(--space-3) 0 0; padding: 11px 14px; border-radius: var(--radius); border: 1px solid transparent; font-size: 14px; }
+.handoff-status[hidden] { display: none; }
+.handoff-status.is-error   { background: var(--danger-bg);  color: var(--danger-text);  border-color: var(--danger-text); }
+.handoff-status.is-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-text); }
+#claudeImportMsg:not(.is-success) { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-text); }
+
+/* Loading state: the button shows a small spinner and ignores clicks. */
+.btn.is-loading { pointer-events: none; opacity: 0.8; }
+.btn.is-loading::before {
+    content: "";
+    width: 14px; height: 14px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: handoff-spin 0.7s linear infinite;
+}
+@keyframes handoff-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .btn.is-loading::before { animation-duration: 2s; }
+    .handoff-fill { transition: none; }
+}
+
+/* Import dialog */
+.handoff-modal {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    overflow: hidden;
+}
+.handoff-modal[open] { display: flex; flex-direction: column; }
+.handoff-modal::backdrop { background: var(--overlay); }
+.handoff-modal form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.handoff-modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-2); }
+.handoff-modal-head .card-title { margin: 0; }
+.handoff-modal-body { padding: var(--space-2) var(--space-4) var(--space-3); overflow-y: auto; }
+.handoff-modal-body .form-group:last-child { margin-bottom: 0; }
+.handoff-modal-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--border-soft); }
+.handoff-modal input[type="file"] { width: 100%; font: inherit; font-size: 14px; color: var(--muted); }
+.handoff-modal input[type="file"]::file-selector-button {
+    margin-right: var(--space-3); padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface-alt); color: var(--text); font: inherit; cursor: pointer;
+}
+
+@media (max-width: 520px) {
+    .claude-handoff .handoff-actions .btn { width: 100%; }
+    .claude-handoff .handoff-actions form { width: 100%; }
+    .handoff-modal-foot { flex-direction: column-reverse; }
+    .handoff-modal-foot .btn { width: 100%; min-height: 44px; }
+}

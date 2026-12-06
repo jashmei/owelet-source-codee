@@ -1,0 +1,164 @@
+
+/* "Add sari-sari items" banner (Point of Sale > Items) */
+.starter-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); border-color: var(--primary); background: var(--primary-soft); }
+.starter-card p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 800px) {
+
+    /* ============ the sideways row ============ */
+    [data-carousel] {
+        display: flex; flex-wrap: nowrap; align-items: stretch; gap: 12px;      /* stretch = every card the same height */
+        overflow-x: auto; overflow-y: hidden;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none;
+        margin-inline: -16px; padding: 2px 16px 6px; width: auto; max-width: none;   /* bleed to the edges so the next card peeks in */
+    }
+    [data-carousel]::-webkit-scrollbar { display: none; }
+    [data-carousel] > * { flex: 0 0 86%; max-width: 86%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+    [data-carousel] > :only-child { flex-basis: 100%; max-width: 100%; }
+    .list-rows { display: flex; flex-direction: column; gap: 12px; }
+    .list-rows[data-carousel] { flex-direction: row; }
+
+    /* ============ dots (tap one to jump there) ============ */
+    .car-nav { display: flex; align-items: center; justify-content: center; margin: 2px 0 var(--space-4); min-height: 20px; }
+    .car-dots { display: flex; align-items: center; justify-content: center; }
+    .car-dot { position: relative; width: 18px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .car-dot::after {
+        content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 999px;
+        background: var(--border-strong); transform: translate(-50%, -50%);
+        transition: width .22s ease, height .22s ease, background .22s ease, opacity .22s ease;
+    }
+    .car-dot.is-edge::after { width: 5px; height: 5px; opacity: .65; }
+    .car-dot.is-on::after { width: 20px; background: var(--primary); opacity: 1; }
+    .car-dot.is-on { width: 28px; }
+
+    /* ============ summary tiles ============ */
+    [data-carousel="stats"] { margin-bottom: 0; }
+    [data-carousel="stats"] > * { flex-basis: 58%; max-width: 58%; }
+    [data-carousel="stats"] + .car-nav { margin-bottom: var(--space-4); }
+
+    /* ============ one card look, everywhere ============ */
+    .table-cards tbody[data-carousel] > tr,
+    .list-rows > .list-row,
+    .reminder-list > .reminder-card,
+    [data-carousel="feed"] > .feed-item {
+        display: flex; flex-direction: column; gap: 0; margin: 0;
+        padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-alt);
+    }
+
+    /* ---- table rows (customers, utang, payments, SMS history, POS items ...) ---- */
+    .table-cards tbody[data-carousel] { display: flex; flex-direction: row; width: 100%; margin-inline: 0; padding: 2px 0 6px; scroll-padding-inline: 0; }
+    .table-cards tbody[data-carousel] > tr { flex: 0 0 90%; max-width: 90%; width: auto; }
+    .table-cards tbody[data-carousel] > tr:only-child { flex-basis: 100%; max-width: 100%; }
+    /* the first cell is the card's title */
+    .table-cards tbody[data-carousel] > tr > td:first-child {
+        display: block; width: auto; text-align: left; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--border-soft);
+        font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere;
+    }
+    .table-cards tbody[data-carousel] > tr > td:first-child::before { display: none; }
+    /* every other cell: label on the left, value on the right, one thin line between rows */
+    .table-cards tbody[data-carousel] > tr > td:not(:first-child):not(.col-actions) {
+        display: block; width: auto; padding: 11px 0; border: 0; border-bottom: 1px solid var(--border-soft);
+        text-align: right; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; min-height: 44px;
+    }
+    .table-cards tbody[data-carousel] > tr > td:not(:first-child):not(.col-actions)::before {
+        float: left; max-width: 48%; margin-right: 12px; text-align: left; color: var(--muted); font-size: 14px; line-height: 1.55;
+    }
+    .table-cards tbody[data-carousel] > tr > td:not(:first-child):not(.col-actions)::after { content: ""; display: table; clear: both; }
+    /* the buttons sit at the bottom of every card, lined up across cards */
+    .table-cards tbody[data-carousel] > tr > td.col-actions {
+        display: block; width: auto; margin-top: auto; padding: 14px 0 0; border: 0; text-align: left;
+    }
+    .table-cards tbody[data-carousel] > tr > td.col-actions::before { display: none; }
+    .table-cards tbody[data-carousel] td.col-actions .button-row {
+        display: flex; flex-wrap: nowrap; gap: 8px; width: 100%; margin: 0;
+    }
+    .table-cards tbody[data-carousel] td.col-actions .button-row > * { flex: 1 1 auto; min-width: 0; }
+    .table-cards tbody[data-carousel] td.col-actions .btn,
+    .table-cards tbody[data-carousel] td.col-actions .inline-form { width: 100%; margin: 0; }
+    .table-cards tbody[data-carousel] td.col-actions .btn { min-height: 44px; padding-inline: 4px; justify-content: center; text-align: center; font-size: 14px; white-space: nowrap; }
+    .table-cards tbody[data-carousel] td.col-actions .inline-form { display: block; }
+
+    /* ---- list rows (dashboard, Needs a Text) ---- */
+    .list-rows > .list-row { flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 12px; }
+    .list-rows > .list-row:first-child { padding-top: 16px; }
+    .list-rows > .list-row:last-child { padding-bottom: 16px; }
+    .list-rows .row-main { flex: 0 0 auto; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+    .list-rows .row-name { font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .list-rows .row-sub { margin-top: 3px; font-size: 14px; line-height: 1.45; }
+    .list-rows .row-sub a { color: inherit; }
+    .list-rows .row-side {
+        display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start;
+        gap: 12px; width: 100%; margin-top: auto; text-align: left;
+    }
+    .list-rows .row-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; }
+    .list-rows .row-top .row-amount { margin: 0; width: auto; font-size: 22px; line-height: 1.15; }
+    .list-rows .row-top .badge { flex: 0 0 auto; }
+    .list-rows .row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .list-rows .row-actions .btn { width: 100%; min-height: 44px; margin: 0; justify-content: center; text-align: center; font-size: 15px; }
+    .list-rows .row-actions .is-wide { grid-column: 1 / -1; }
+    .list-rows .row-actions .inline-form { margin: 0; display: block; }
+    .list-rows .row-actions .inline-form .btn { width: 100%; }
+    .list-rows .row-actions .row-sub { margin: 0; text-align: center; padding: 10px; border: 1px dashed var(--border-strong); border-radius: 10px; }
+    .list-rows .row-actions .badge { grid-column: 1 / -1; justify-self: start; }
+
+    /* ---- reminder cards ---- */
+    .reminder-list > .reminder-card { margin: 0; }
+    .reminder-list .reminder-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin: 0 0 4px; border-bottom: 1px solid var(--border-soft); }
+    .reminder-list .reminder-head h3 { margin: 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+    .reminder-list .detail-list { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; font-size: 15px; }
+    .reminder-list .detail-list dt, .reminder-list .detail-list dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border-soft); line-height: 1.4; }
+    .reminder-list .detail-list dt { font-size: 14px; display: flex; align-items: center; }
+    .reminder-list .detail-list dd { text-align: right; display: flex; align-items: center; justify-content: flex-end; }
+    .reminder-list .message-preview { margin: 12px 0 14px; font-size: 14px; line-height: 1.5; }
+    .reminder-list .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+    .reminder-list .button-row .btn { width: 100%; min-height: 44px; margin: 0; justify-content: center; text-align: center; font-size: 15px; }
+    .reminder-list .button-row .btn:last-child:nth-child(odd), .reminder-list .button-row > .text-muted { grid-column: 1 / -1; }
+    .reminder-list .button-row > .text-muted { text-align: center; padding: 10px; border: 1px dashed var(--border-strong); border-radius: 10px; font-size: 14px; }
+
+    /* ---- recent transactions ---- */
+    [data-carousel="feed"] > .feed-item { flex: 0 0 84%; max-width: 84%; flex-direction: row; align-items: flex-start; gap: 12px; }
+    [data-carousel="feed"] > .feed-item::before { display: none; }
+    [data-carousel="feed"] .feed-body { flex: 1; min-width: 0; }
+    [data-carousel="feed"] .feed-top { align-items: flex-start; }
+    [data-carousel="feed"] .feed-amount { white-space: nowrap; font-weight: 600; }
+    [data-carousel="feed"] .feed-sub { margin-top: 6px; }
+
+    @media (max-width: 380px) {
+        .list-rows .row-top .row-amount { font-size: 20px; }
+        .list-rows > .list-row, .reminder-list > .reminder-card, .table-cards tbody[data-carousel] > tr { padding: 14px; }
+    }
+}
+@media (prefers-reduced-motion: reduce) { .car-dot::after { transition: none; } }
+@media print { [data-carousel] { display: block !important; margin: 0; padding: 0; } [data-carousel] > * { max-width: none; } .car-nav { display: none !important; } }
+
+/* Top-bar "?" (app guide): same pill height and look as the Load button next to it */
+.guide-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 999px; color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+.guide-btn:hover { color: var(--primary); border-color: var(--primary); text-decoration: none; }
+.guide-btn svg { width: 20px; height: 20px; }
+@media (max-width: 800px) {
+    .guide-btn { width: 40px; height: 40px; }
+    /* phone stat cards: an odd last card fills the row instead of leaving a gap; POS stats go 2 across */
+    .stats-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .pos-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .pos-stats .stat-card { padding: 12px 14px; }
+    .pos-stats .stat-value { font-size: 17px; overflow-wrap: anywhere; }
+    .pos-stats .stat-label { white-space: normal; }
+}
+
+/* ---- Notification bell: warnings, reminders, updates ---- */
+.bell-scroll { max-height: 420px; overflow-y: auto; }
+.bell-group { padding: 10px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bell-list li { padding: 0; }
+.bell-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px; border-radius: 10px; color: inherit; text-decoration: none; width: 100%; }
+a.bell-item:hover { background: var(--row-hover); }
+.bell-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; }
+.bell-dot { flex: 0 0 auto; width: 10px; height: 10px; margin-top: 5px; border-radius: 999px; background: var(--border-strong); }
+.bell-dot.tone-danger { background: #ef4444; }
+.bell-dot.tone-warning { background: #f59e0b; }
+.bell-dot.tone-success { background: var(--primary); }
+.bell-dot.tone-info { background: #3b82f6; }
+.table-cards tbody[data-carousel] > tr > td.col-actions:empty { display: none; }
+
+/* ---- Add utang: items hidden until "Add items" is pressed ---- */
+.items-box.is-collapsed { border: 0; padding: 0; }
+.items-box [hidden] { display: none !important; }

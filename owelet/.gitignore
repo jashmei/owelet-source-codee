@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/owelet-app/vendor/
+/owelet-app/node_modules/
+/owelet-app/storage/logs/*
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

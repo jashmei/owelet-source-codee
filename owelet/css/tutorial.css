@@ -1,0 +1,113 @@
+
+.guide-root {
+    position: fixed; inset: 0; z-index: 9000;
+    opacity: 0; transition: opacity .2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.guide-root.is-open { opacity: 1; }
+.guide-root.is-closing { opacity: 0; pointer-events: none; }
+
+/* Catches every tap so the page behind cannot be used while the guide is open. */
+.guide-shield { position: absolute; inset: 0; background: transparent; touch-action: none; transition: background .25s ease; }
+.guide-root.is-center .guide-shield { background: var(--overlay); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+/* The glowing window around the thing being explained. The giant shadow is the dimmed screen. */
+.guide-spot {
+    position: absolute; pointer-events: none;
+    box-shadow: 0 0 0 100vmax var(--overlay), 0 0 0 2px var(--primary);
+    transition: left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1),
+                width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1),
+                border-radius .28s ease, opacity .2s ease;
+}
+.guide-spot::after {                    /* soft pulse so the eye lands on it */
+    content: ""; position: absolute; inset: -2px; border-radius: inherit;
+    border: 2px solid var(--primary); opacity: 0;
+    animation: guide-pulse 1.8s ease-out infinite;
+}
+.guide-spot.no-anim { transition: none; }
+.guide-spot.is-hidden { opacity: 0; box-shadow: none; }
+.guide-spot.is-hidden::after { animation: none; }
+@keyframes guide-pulse { 0% { opacity: .75; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+
+/* ---------- The card ---------- */
+.guide-card {
+    position: absolute; left: 50%; top: 50%;
+    width: min(400px, calc(100vw - 24px));
+    transform: translate(-50%, -50%);
+    padding: 16px 16px 14px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+    outline: none;
+}
+.guide-card.is-float { transform: none; width: 372px; }
+
+/* Phone / tablet: a sheet pinned to the bottom (or top) edge, thumb friendly. */
+@media (max-width: 960px) {
+    .guide-card.is-bottom, .guide-card.is-top {
+        left: 12px; right: 12px; width: auto; max-width: 520px; margin: 0 auto; transform: none;
+    }
+    .guide-card.is-bottom { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .guide-card.is-top    { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+}
+
+.guide-top { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: 10px; }
+.guide-count { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.guide-skip {
+    min-height: 36px; padding: 0 10px; margin: -4px -10px -4px 0;
+    background: none; border: 0; border-radius: 8px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 500; color: var(--muted);
+}
+.guide-skip:hover { color: var(--text); background: var(--row-hover); }
+.guide-skip[hidden] { display: none; }
+
+.guide-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.guide-ico {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 42px; height: 42px; border-radius: 13px; background: var(--primary-soft); color: var(--primary);
+}
+.guide-ico .nav-icon { width: 22px; height: 22px; }
+.guide-title { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.guide-body { margin: 0 0 14px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+
+.guide-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
+.guide-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--border-strong); transition: width .25s ease, background .25s ease; }
+.guide-dots i.is-past { background: var(--primary-dark); opacity: .55; }
+.guide-dots i.is-on { width: 20px; background: var(--primary); }
+
+.guide-actions { display: flex; gap: 10px; }
+.guide-actions .btn { flex: 1 1 0; min-height: 48px; font-size: 15.5px; }
+.guide-actions .guide-back { flex: 0 0 auto; min-width: 88px; }
+.guide-actions .guide-back[hidden], .guide-cta[hidden] { display: none; }
+.guide-cta { width: 100%; min-height: 48px; margin-bottom: 10px; font-size: 15.5px; justify-content: center; text-align: center; }
+
+/* Welcome and finish: centred, with a bigger icon. */
+.guide-card.is-welcome { text-align: center; padding-top: 22px; }
+.guide-card.is-welcome .guide-head { flex-direction: column; gap: 14px; margin-bottom: 10px; }
+.guide-card.is-welcome .guide-ico { width: 64px; height: 64px; border-radius: 20px; }
+.guide-card.is-welcome .guide-ico .nav-icon { width: 32px; height: 32px; }
+.guide-card.is-welcome .guide-title { font-size: 21px; }
+.guide-card.is-welcome .guide-top { position: absolute; top: 12px; left: 16px; right: 16px; margin: 0; }
+.guide-card.is-welcome .guide-count { visibility: hidden; }
+
+/* The small slide when moving between steps. */
+.guide-card.slide-next .guide-head, .guide-card.slide-next .guide-body { animation: guide-in-r .25s ease both; }
+.guide-card.slide-back .guide-head, .guide-card.slide-back .guide-body { animation: guide-in-l .25s ease both; }
+@keyframes guide-in-r { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes guide-in-l { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+/* Small phones and short (landscape) screens: tighter card. */
+@media (max-width: 360px) { .guide-title { font-size: 17px; } .guide-body { font-size: 14.5px; } }
+@media (max-height: 520px) {
+    .guide-card { padding: 12px 14px 12px; }
+    .guide-body { margin-bottom: 10px; font-size: 14px; }
+    .guide-dots { display: none; }
+    .guide-actions .btn, .guide-cta { min-height: 42px; }
+    .guide-card.is-welcome .guide-ico { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-root, .guide-shield, .guide-spot, .guide-dots i { transition: none; }
+    .guide-spot::after, .guide-card .guide-head, .guide-card .guide-body { animation: none !important; }
+}
+@media print { .guide-root { display: none !important; } }
